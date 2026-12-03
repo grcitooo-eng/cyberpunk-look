@@ -203,31 +203,13 @@ const LOOK: ThemeSetArgs = {
   ...BACKDROP,
   style: {
     Heading: { color: '#d9a6ff' },
-    // The person's bubble: outline and glow only, no fill, so the rain shows through.
     UserMessage: {
+      color: '#f5ecff',
+      backgroundColor: '#150a2a',
       borderColor: '#b14dff',
       borderWidth: 1,
       radius: [14, 3, 14, 3],
       shadow: { blur: 14, color: '#b14dff66' },
-    },
-    // Claude's reply: neon outline only, no fill, so the rain shows through. Corners mirror the person's bubble.
-    AssistantMessage: {
-      borderColor: '#5b2a99',
-      borderWidth: 1,
-      radius: [3, 14, 3, 14],
-      padding: 14,
-      shadow: { blur: 10, color: '#7a2bd433' },
-    },
-    // A tool call's row: a thin terminal strip in code type.
-    ToolUse: {
-      color: '#c3b3e0',
-      fontFamily: ['code'],
-      backgroundColor: '#0b0716',
-      borderColor: '#3b1f63',
-      borderWidth: 1,
-      radius: 6,
-      paddingX: 10,
-      paddingY: 4,
     },
   },
 }
