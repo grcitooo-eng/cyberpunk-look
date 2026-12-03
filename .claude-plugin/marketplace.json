@@ -1,0 +1,5 @@
+{
+  "name": "cyberpunk-look",
+  "owner": { "name": "grcitooo-eng" },
+  "plugins": [{ "name": "cyberpunk-look", "source": "./" }]
+}
