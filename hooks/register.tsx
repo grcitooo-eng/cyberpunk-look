@@ -83,7 +83,10 @@ const buildScene = (): string => {
       .join('')
   }
 
-  // The signs never move. They sit in a fixed grid that is the mask of everything lit: a tile of signs, repeated.
+  // The signs never move, and nothing that moves is masked. The light falls behind a still sheet of night with the
+  // signs cut out of it, so a step of the rain moves layers and repaints nothing: masking the moving light itself made
+  // every step redraw the whole screen, which is heavy enough for the app to hold the scene still.
+  // The tile is the sheet's mask: white keeps the night, and each sign is a dark stroke that lets the light through.
   let tileSigns = ''
 
   for (let column = 0; column < TILE_COLUMNS; column += 1) {
@@ -93,31 +96,44 @@ const buildScene = (): string => {
   }
   const grid =
     `<pattern id="gp" patternUnits="userSpaceOnUse" width="${TILE_COLUMNS * COLUMN}" height="${TILE_ROWS * CELL}">` +
-    `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${tileSigns}" stroke="#5a5a5a" stroke-width="4.8"></path><path d="${tileSigns}" stroke="#ffffff" stroke-width="1.6"></path></g></pattern>`
+    `<rect x="0" y="0" width="${TILE_COLUMNS * COLUMN}" height="${TILE_ROWS * CELL}" fill="#ffffff"></rect>` +
+    `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${tileSigns}" stroke="#a5a5a5" stroke-width="4.8"></path><path d="${tileSigns}" stroke="#000000" stroke-width="1.6"></path></g></pattern>`
 
-  // Some cells change their sign in place: the cell is blanked, then two signs take turns in it.
-  const swaps = [0, 1, 2]
-    .map(kind => {
-      let blank = ''
-      let first = ''
-      let second = ''
+  // Some cells change their sign in place. The sheet is left open over those cells, and each gets two small covers of
+  // night, one for each sign, that take turns. Only their opacity changes, so the swap repaints nothing either.
+  const night = `<rect x="0" y="0" width="${W}" height="${H}" fill="${BACKGROUND}"></rect><ellipse cx="${W / 2}" cy="${H / 2}" rx="950" ry="640" fill="url(#bgl)"></ellipse>`
+  let openCells = ''
+  const taken = new Set<string>()
+  let coverMasks = ''
+  let covers = ''
 
-      for (let i = 0; i < SWAPS; i += 1) {
-        const column = pick(Math.ceil(W / COLUMN))
-        const row = pick(Math.ceil(H / CELL))
+  for (const kind of [0, 1, 2]) {
+    let cells = ''
+    let first = ''
+    let second = ''
 
-        blank += `M${column * COLUMN} ${row * CELL}h${COLUMN}v${CELL}h${-COLUMN}z`
-        first += sign(column, row)
-        second += sign(column, row)
+    for (let i = 0; i < SWAPS; i += 1) {
+      const column = pick(Math.ceil(W / COLUMN))
+      const row = pick(Math.ceil(H / CELL))
+
+      // Two covers over one cell would hide each other's sign.
+      if (taken.has(`${column} ${row}`)) {
+        continue
       }
+      taken.add(`${column} ${row}`)
+      openCells += `M${column * COLUMN} ${row * CELL}h${COLUMN}v${CELL}h${-COLUMN}z`
+      // A cover laps half a unit over the sheet around its cell, so no light leaks along the seam.
+      cells += `M${column * COLUMN - 0.5} ${row * CELL - 0.5}h${COLUMN + 1}v${CELL + 1}h${-COLUMN - 1}z`
+      first += sign(column, row)
+      second += sign(column, row)
+    }
 
-      return (
-        `<path d="${blank}" fill="#000000"></path>` +
-        `<g fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="a${kind}" d="${first}"></path><path class="b${kind}" d="${second}" opacity="0"></path></g>`
-      )
-    })
-    .join('')
-  const mask = `<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#gp)"></rect>${swaps}</mask>`
+    for (const [name, signs] of [['a', first], ['b', second]] as const) {
+      coverMasks += `<mask id="${name}${kind}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${cells}" fill="#ffffff"></path><path d="${signs}" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></mask>`
+      covers += `<g class="${name}${kind}"${name === 'b' ? ' opacity="0"' : ''}><g mask="url(#${name}${kind})">${night}</g></g>`
+    }
+  }
+  const mask = `<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#gp)"></rect><path d="${openCells}" fill="#000000"></path></mask>${coverMasks}`
 
   // A drop is light, not signs: a strip that fades in from its top to its bright lower end. Some end in a white head.
   const gradients = LENGTHS.map((length, i) => {
@@ -173,7 +189,8 @@ const buildScene = (): string => {
 
   const css = [
     `@keyframes r{to{transform:translateY(${FRONT_CELLS * CELL}px)}}`,
-    '.r{animation:r infinite}',
+    '.r{animation:r infinite;will-change:transform}',
+    '.a0,.b0,.a1,.b1,.a2,.b2{will-change:opacity}',
     '@keyframes sa{0%{opacity:1}50%,100%{opacity:0}}',
     '@keyframes sb{0%{opacity:0}50%,100%{opacity:1}}',
     '.a0{animation:sa 1.6s step-end infinite}.b0{animation:sb 1.6s step-end infinite}',
@@ -185,9 +202,11 @@ const buildScene = (): string => {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">`,
     `<style>${css}</style>`,
     `<defs>${grid}${mask}${gradients}<radialGradient id="bgl"><stop offset="0" stop-color="#4a148c" stop-opacity=".42"></stop><stop offset="1" stop-color="#4a148c" stop-opacity="0"></stop></radialGradient></defs>`,
-    `<rect x="0" y="0" width="${W}" height="${H}" fill="${BACKGROUND}"></rect>`,
-    `<ellipse cx="${W / 2}" cy="${H / 2}" rx="950" ry="640" fill="url(#bgl)"></ellipse>`,
-    `<g mask="url(#m)"><rect x="0" y="0" width="${W}" height="${H}" fill="#8a2be2" opacity=".11"></rect>${front}</g>`,
+    night,
+    `<rect x="0" y="0" width="${W}" height="${H}" fill="#8a2be2" opacity=".11"></rect>`,
+    front,
+    `<g mask="url(#m)">${night}</g>`,
+    covers,
     '</svg>',
   ].join('')
 }
