@@ -1,5 +1,8 @@
 {
   "name": "cyberpunk-look",
   "owner": { "name": "grcitooo-eng" },
-  "plugins": [{ "name": "cyberpunk-look", "source": "./" }]
+  "plugins": [
+    { "name": "cyberpunk-look", "source": "./" },
+    { "name": "message-timestamps", "source": "./message-timestamps" }
+  ]
 }

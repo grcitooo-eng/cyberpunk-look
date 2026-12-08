@@ -1,0 +1,13 @@
+{
+  "name": "message-timestamps",
+  "version": "0.1.0",
+  "description": "Shows the date and time above each message in the conversation.",
+  "userConfig": {
+    "timeZone": {
+      "type": "string",
+      "title": "Time zone",
+      "description": "The IANA time zone the times are shown in, such as Asia/Tokyo. Empty uses the zone of the machine the session runs on, which for a cloud session is not yours.",
+      "default": "Asia/Tokyo"
+    }
+  }
+}

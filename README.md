@@ -22,3 +22,11 @@ claude plugin install cyberpunk-look --marketplace grcitooo-eng/cyberpunk-look
 
 In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `grcitooo-eng/cyberpunk-look`, then Add plugin.
 
+
+## Also in this repository: message-timestamps
+
+A second mod, installed on its own: it shows the date and time above each message, so a long conversation reads as a dated history. See [message-timestamps/README.md](message-timestamps/README.md).
+
+```
+/plugin install message-timestamps --marketplace grcitooo-eng/cyberpunk-look
+```
