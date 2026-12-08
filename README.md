@@ -1,6 +1,6 @@
 # cyberpunk-look
 
-A Claude Code mod (a look for the desktop and mobile apps): purple code rain falling behind the conversation, glowing signs on a dark night, and a neon glow on your own messages. Claude's replies sit straight on the rain.
+A Claude Code mod (a look for the desktop and mobile apps): purple code rain falling behind the conversation, glowing signs on a dark night, and a neon outline on every message and tool row. The bubbles have no fill, so the rain shows through them.
 
 The look draws in the Claude desktop and mobile apps. The terminal and editors draw no look.
 
